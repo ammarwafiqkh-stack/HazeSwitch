@@ -1,0 +1,61 @@
+name: Refresh readings and publish site
+
+on:
+  schedule:
+    # Every hour at minute 37: MyEQMS usually has the new reading by about half past.
+    # Minute 57 is a spare for when GitHub is late. It asks for nothing that is already saved.
+    - cron: "37,57 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Fetch the newest readings
+        id: refresh
+        continue-on-error: true
+        timeout-minutes: 9
+        run: python3 refresh.py site/readings.json
+      - name: Save them if they changed
+        id: save
+        run: |
+          if git diff --quiet -- site/readings.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/readings.json
+          git commit -m "Update air readings"
+          git pull --rebase origin main
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/configure-pages@v6
+        if: steps.save.outputs.changed == 'true' || github.event_name != 'schedule'
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.save.outputs.changed == 'true' || github.event_name != 'schedule'
+        with:
+          path: site
+      - uses: actions/deploy-pages@v5
+        id: deploy
+        if: steps.save.outputs.changed == 'true' || github.event_name != 'schedule'
+      # A warning, not a failed run, so the owner is not emailed every hour during an outage.
+      # The app itself says when a reading is no longer current.
+      - name: Warn about a failed refresh
+        if: steps.refresh.outcome == 'failure'
+        run: echo "::warning::A source could not be read. The site keeps the last good readings and their times."
