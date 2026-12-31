@@ -89,7 +89,7 @@ function render() {
   const warn = ok && E.warn; $('warn').hidden = !warn;
   if (warn) {
     $('warnT').textContent = `Three days above ${OWN_WARNING.above}: should school stay open?`;
-    $('warnP').textContent = `The highest ${R.index} was ${X.days.slice(-3).map(d => d[1]).join(', ')} over the last three days. ` + (L.close ? 'Today has also reached the official closure level.' : E.forecastClose ? 'Tomorrow is also forecast to be hazardous.' : c === 'MY' ? 'Malaysia closes schools at 200, so school is officially still open. Ask school leaders to review it.' : 'Singapore decides from the next day\'s PSI forecast, so school is officially still open. Ask school leaders to review it.');
+    $('warnP').textContent = `The highest ${R.index} was ${X.days.slice(-3).map(d => d[1]).join(', ')} over the last three days. ` + (L.close ? 'Today has also reached the official closure level.' : E.forecastClose ? 'Tomorrow is also forecast to be hazardous.' : c === 'MY' ? 'Closure is at 200 and above (careful reading), so school is officially still open. Ask school leaders to review it.' : 'Singapore decides from the next day\'s PSI forecast, so school is officially still open. Ask school leaders to review it.');
   }
   // decision
   const close = ok && (L.close || E.forecastClose);
@@ -147,7 +147,7 @@ function allMsg(p) {
 }
 function leadMsg() {
   const R = X.R, L = E.level, close = L.close || E.forecastClose, out = [`${head()}For ${R.leaders}`, `Air today: ${reading()}`, ''];
-  if (L.close) out.push('The API has reached 200, the level at which Malaysia closes schools. I recommend closing school and moving to lessons from home where suitable.');
+  if (L.close) out.push('The API is in the closure range for Malaysian schools, 200 and above (careful reading). I recommend closing school and moving to lessons from home where suitable.');
   if (E.forecastClose) out.push(`Tomorrow's 24-hour PSI forecast is ${X.forecast} (hazardous). MOE considers school closure at this level. Please watch for its announcement and prepare for home-based learning.`);
   if (E.warn) out.push(`${close ? '\n' : ''}The highest ${R.index} has been above 180 for three days in a row (${X.days.slice(-3).map(d => d[1]).join(', ')}). This is a HazeSwitch early warning, not an official closure rule. ${close ? '' : 'Could we review whether school should stay open?'}`.trimEnd());
   out.push('', 'The decision is yours and the ministry\'s.');
