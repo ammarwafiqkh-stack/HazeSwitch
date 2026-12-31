@@ -19,10 +19,10 @@ const RULES = {
         why: 'The API is above 100, so outdoor activities must stop.',
         out: ['Stop all outdoor activities.', 'off'],
         ind: ['Light activity in the hall, or a classroom lesson if the hall is taken. Let pupils with asthma rest.', 'own'],
-        sch: ['Open. Closure starts at 200.', 'off'] },
+        sch: ['Open. Closure is at 200 and above.', 'off'] },
       { from: 200, lamp: 2, allow: [], close: true,
         head: 'Recommend closing school',
-        why: 'The API has reached 200, the level at which Malaysia closes schools. The school and the ministry decide.',
+        why: 'The API is in the closure range, 200 and above (careful reading). The school and the ministry decide.',
         out: ['Stop all outdoor activities.', 'off'],
         ind: ['No PE. Keep pupils inside until the school decides.', 'own'],
         sch: ['Close, with lessons from home where suitable.', 'off'] }
