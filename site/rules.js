@@ -85,4 +85,35 @@ function evaluate(country, value, days, forecast) {
   const warn = last.length === OWN_WARNING.days && last.every(d => d[1] != null && d[1] > OWN_WARNING.above);
   return { i, level: R.levels[i], warn, forecastClose: !!R.forecastAt && forecast >= R.forecastAt };
 }
-if (typeof module !== 'undefined') module.exports = { RULES, DEMO, evaluate, catOf };
+
+/* ---- Hostel screen: reading + trend + where the student is = one mode ----
+   warnLine: where outdoor limits start. step: smallest change over 3 hours that
+   counts as rising or falling. near: how close to a line counts as close. The
+   modes and the trend estimate are HazeSwitch's own, not an official system. */
+const HOSTEL = { near: 10, MY: { warnLine: 101, closeLine: 200, step: 5 }, SG: { warnLine: 56, closeLine: null, step: 10 } };
+const MODES = {
+  normal:  { home: 'Normal mode', hostel: 'Normal mode' },
+  watch:   { home: 'Watch mode', hostel: 'Watch mode' },
+  indoor:  { home: 'Indoor mode', hostel: 'Indoor mode' },
+  prepare: { home: 'Get ready mode', hostel: 'Get ready mode' },
+  stay:    { home: 'Stay home mode', hostel: 'Stay in hostel mode' }
+};
+function trendOf(country, v, ago) {
+  if (v == null || ago == null) return { dir: 'unknown', by: 0 };
+  const by = v - ago, step = HOSTEL[country].step;
+  return { dir: by >= step ? 'rising' : by <= -step ? 'falling' : 'steady', by };
+}
+function hostelMode(country, v, ago, E) {
+  const H = HOSTEL[country], m = RULES[country].metric, t = trendOf(country, v, ago);
+  const heading = line => t.dir === 'rising' && v + t.by >= line, near = line => v >= line - HOSTEL.near;
+  const soon = (line, what) => (heading(line) ? `If it keeps rising like this, it could reach ${line} in about 3 hours. ` : `The ${m} is close to ${line}. `) + what;
+  if (E.level.close) return { mode: 'stay', t, why: 'The API is in the closure range, 200 and above. The school and the ministry decide.' };
+  if (E.forecastClose) return { mode: 'prepare', t, why: 'Tomorrow\'s PSI forecast is hazardous. The ministry considers closing schools at that level.' };
+  if (!E.level.lamp) return heading(H.warnLine) || near(H.warnLine)
+    ? { mode: 'watch', t, why: soon(H.warnLine, 'Outdoor limits start there.') }
+    : { mode: 'normal', t, why: `The ${m} is below ${H.warnLine}, where outdoor limits start.` };
+  if (H.closeLine && (heading(H.closeLine) || near(H.closeLine))) return { mode: 'prepare', t, why: soon(H.closeLine, 'Schools close at 200 and above.') };
+  if (E.warn) return { mode: 'prepare', t, why: `The highest ${RULES[country].index} has been above ${OWN_WARNING.above} for three days in a row.` };
+  return { mode: 'indoor', t, why: `The ${m} is ${H.warnLine} or above, where outdoor limits start.` };
+}
+if (typeof module !== 'undefined') module.exports = { RULES, DEMO, evaluate, catOf, trendOf, hostelMode };

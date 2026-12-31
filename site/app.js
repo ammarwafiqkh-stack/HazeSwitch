@@ -7,8 +7,8 @@ const VENUE = { field: 'on the field', hall: 'in the hall', class: 'in the class
 let S = { country: 'MY', station: { MY: 'CA16W', SG: 'SG-central' }, school: '', klass: '', manual: {}, plan: {} };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-let mode = 'live', data = null, loadErr = false, msgFor = 'all', timer = null, lastMsg = '', stationShown = '';
-let demo = { story: 'normal', step: 0, plan: null, own: { MY: [186, 191, 184], SG: [185, 192, 184, 134, 200] } };
+let mode = 'live', view = 'pe', data = null, loadErr = false, msgFor = 'all', timer = null, lastMsg = '', stationShown = '';
+let demo = { story: 'normal', step: 0, plan: null, own: { MY: [186, 191, 184, 170], SG: [185, 192, 184, 134, 200, 120] } };
 
 /* ---- time: every reading is in Malaysia / Singapore time, UTC+8 ---- */
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -24,10 +24,10 @@ function context() {
   if (mode === 'demo') {
     if (demo.story === 'own') {
       const o = demo.own[c], idx = o[2], v = c === 'MY' ? o[2] : o[3];
-      return { c, R, v, index: idx, hours: [], days: [['Two days ago', o[0]], ['Yesterday', o[1]], ['Today', idx]], forecast: c === 'SG' ? o[4] : null, when: 'Sample reading set by you', time: '', place: 'Demo area', ok: true };
+      return { c, R, v, ago: c === 'MY' ? o[3] : o[5], index: idx, hours: [], days: [['Two days ago', o[0]], ['Yesterday', o[1]], ['Today', idx]], forecast: c === 'SG' ? o[4] : null, when: 'Sample reading set by you', time: '', place: 'Demo area', ok: true };
     }
     const d = DEMO[c][demo.story], i = demo.step, seen = (d.x || d.v).slice(0, i + 1);
-    return { c, R, v: d.v[i], index: (d.x || d.v)[i], hours: d.h.map((h, n) => [hr(h), d.v[n], n === i ? 'now' : n > i ? 'later' : '']),
+    return { c, R, v: d.v[i], ago: d.v[i - 3], index: (d.x || d.v)[i], hours: d.h.map((h, n) => [hr(h), d.v[n], n === i ? 'now' : n > i ? 'later' : '']),
       days: [...d.past.map((p, n) => [['3 days ago', '2 days ago', 'Yesterday'][n], p]), ['Today', Math.max(...seen)]],
       forecast: d.forecast && d.h[i] >= d.forecastFrom ? d.forecast : null, when: `Sample reading, ${hr(d.h[i])}`, time: hr(d.h[i]), place: 'Demo area', ok: true };
   }
@@ -43,6 +43,7 @@ function context() {
   if (useM && c === 'MY' && local8(m.t).slice(0, 10) === t8) k[1] = Math.max(k[1] ?? 0, m.v);
   return { c, R, st, place, days: days.map(([d, p]) => [d === t8 ? 'Today' : nice(d), p]),
     hours: st.hours.slice(-12).map(([t, v], i, a) => [hr(+t.slice(11, 13)), v, i === a.length - 1 && !useM ? 'now' : '']),
+    ago: useM ? null : st.hours.find(h => h[0] === local8(Date.parse(st.at + '+08:00') - 3 * 36e5).slice(0, 19))?.[1],
     v: useM ? m.v : st.v, index: c === 'SG' ? st.psi : st.v, age, manual: useM, forecast: null,
     time: useM ? clock(local8(m.t)) : st.at ? `${hr(+st.at.slice(11, 13))}, ${nice(st.at)}` : '',
     when: useM ? `Entered by you at ${clock(local8(m.t))}` : st.at ? `Official reading, ${hr(+st.at.slice(11, 13))}, ${nice(st.at)}` : 'No reading saved',
@@ -126,6 +127,7 @@ function render() {
   $('days').parentElement.hidden = !D.length;
   $('daysN').textContent = `Three red days in a row, today included, bring up the HazeSwitch early warning.`;
   drawMsg(valid ? plan : null, warn || close);
+  if (view === 'hostel') drawHostel(X, E, { S, save, live: mode === 'live', story: demo.story, head, reading, today: today8(), now: () => clock(local8(Date.now())) });
 }
 function drawMsg(plan, leadOk) {
   if (msgFor === 'all' && plan?.close) msgFor = 'lead';
@@ -166,11 +168,12 @@ function places() {
 function sliders() {
   const o = demo.own[S.country], R = RULES[S.country];
   const n = S.country === 'MY' ? ['Two days ago (API)', 'Yesterday (API)', 'Now (API)'] : ['Two days ago (PSI)', 'Yesterday (PSI)', 'Today (PSI)', 'Now (PM2.5)', 'Forecast for tomorrow (PSI)'];
+  if (view === 'hostel') n.push(S.country === 'MY' ? '3 hours ago (API)' : '3 hours ago (PM2.5)');
   $('sliders').hidden = demo.story !== 'own';
   $('sliders').innerHTML = n.map((t, i) => `<label>${t}: <b id="o${i}">${o[i]}</b><input type="range" id="r${i}" data-r="${i}" min="0" max="${R.max}" value="${o[i]}"></label>`).join('');
 }
 const stop = () => { clearInterval(timer); timer = null; };
-function story(s) { stop(); demo.story = s; demo.step = 0; demo.plan = null; msgFor = 'all'; sliders(); render(); }
+function story(s) { stop(); demo.story = s; demo.step = 0; demo.plan = null; msgFor = 'all'; hostelReset(); sliders(); render(); }
 $('scen').innerHTML = STORIES.map(([k, t]) => `<button data-s="${k}">${t}</button>`).join('');
 $('scen').onclick = e => { const b = e.target.closest('[data-s]'); if (b) story(b.dataset.s); };
 $('sliders').oninput = e => { const i = e.target.dataset.r; demo.own[S.country][i] = +e.target.value; $('o' + i).textContent = e.target.value; render(); };
@@ -196,6 +199,7 @@ $('undo').onclick = () => { setPlan(null); msgFor = 'all'; render(); };
 $('warnB').onclick = () => { stop(); msgFor = 'lead'; render(); toMsg(); };
 document.querySelector('.seg').onclick = e => { const b = e.target.closest('[data-m]'); if (b) { msgFor = b.dataset.m; render(); } };
 $('msg').oninput = link;
+document.querySelector('.loc').onclick = e => { const b = e.target.closest('[data-loc]'); if (b) { S.loc = b.dataset.loc; save(); render(); } };
 $('copy').onclick = async () => { let t = 'Copied'; try { await navigator.clipboard.writeText($('msg').value); } catch (e) { $('msg').select(); t = 'Press and hold to copy'; } $('copy').textContent = t; setTimeout(() => $('copy').textContent = 'Copy message', 1800); };
 $('country').onchange = e => { S.country = e.target.value; save(); places(); if (mode === 'demo') story(demo.story); else render(); };
 $('state').onchange = e => { S.station[S.country] = data[S.country].find(s => s.state === e.target.value).id; save(); places(); render(); };
@@ -203,9 +207,10 @@ $('station').onchange = e => { S.station[S.country] = e.target.value; save(); re
 for (const k of ['school', 'klass']) { $(k).value = S[k]; $(k).oninput = e => { S[k] = e.target.value; save(); render(); }; }
 $('manual').onsubmit = e => { e.preventDefault(); const v = $('manV').valueAsNumber; if (v >= 0) { S.manual[S.station[S.country]] = { v: Math.round(v), t: Date.now() }; save(); $('manV').value = ''; render(); } };
 function route() {
-  const h = location.hash.slice(1); stop(); mode = h === 'demo' ? 'demo' : 'live'; const r = h === 'rules';
-  $('app').hidden = r; $('rules').hidden = !r; msgFor = 'all';
-  document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + (r ? 'rules' : mode) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const h = location.hash.slice(1); stop(); mode = h === 'demo' || h === 'hostel-demo' ? 'demo' : 'live'; view = h.startsWith('hostel') ? 'hostel' : 'pe'; const r = h === 'rules', ho = view === 'hostel';
+  $('app').hidden = r; $('rules').hidden = !r; $('scene').hidden = $('peCol').hidden = $('lKlass').hidden = ho; $('hostel').hidden = $('hoCol').hidden = $('hoSrc').hidden = !ho; msgFor = 'all';
+  document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + (r ? 'rules' : ho ? view : mode) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.querySelectorAll('#hoSrc a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   if (mode === 'demo') sliders(); if (!r) render(); scrollTo(0, 0);
 }
 addEventListener('hashchange', route);

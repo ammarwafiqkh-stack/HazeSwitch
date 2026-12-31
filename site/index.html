@@ -92,6 +92,29 @@ section+section{margin-top:30px}
 .empty0 .play{opacity:0}.play{transition:opacity .6s}
 .sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 26px;margin-top:10px}
 .sliders label{color:#fff}.sliders input{accent-color:#ffd166}
+/* hostel */
+#hoSrc .wrap{display:flex;gap:6px;padding-block:8px}
+#hoSrc a{padding:9px 16px;border-radius:9px;color:var(--ink);text-decoration:none;box-shadow:inset 0 0 0 1.5px #8b9bb0}
+#hoSrc a[aria-current]{background:var(--ink);color:#fff;box-shadow:none}#hoSrc a[href="#hostel-demo"][aria-current]{background:var(--demo)}
+#hostel{--bg:#e4eaf0;--fg:var(--ink);background:var(--bg);color:var(--fg);transition:background .6s,color .6s;overflow:hidden}
+#hostel[data-mode=normal]{--bg:#08795a;--fg:#fff}#hostel[data-mode=watch]{--bg:#ffdb7d}#hostel[data-mode=indoor]{--bg:#ffa940}
+#hostel[data-mode=prepare]{--bg:#c2410c;--fg:#fff}#hostel[data-mode=stay]{--bg:#a31d16;--fg:#fff}
+#hostel .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:22px 48px;padding-block:24px 0}
+#hostel .wrap>*{grid-column:1}#hoPic{grid-column:2!important;grid-row:1/4;align-self:end}#hoPic svg{display:block;width:100%}
+.loc{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(100%,400px);background:var(--ink);border-radius:34px;padding:6px}
+.loc button{position:relative;border:0;background:none;color:#fff;min-height:50px;border-radius:28px;font-weight:600;font-size:18px;transition:color .4s}
+.loc button[aria-pressed=true]{color:var(--ink)}
+.loc .knob{position:absolute;inset:6px auto 6px 6px;width:calc(50% - 6px);background:#fff;border-radius:28px;transition:transform .5s cubic-bezier(.6,0,.2,1)}
+#hoMode{font-size:clamp(46px,8.4vw,104px);line-height:.98;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
+#hoWhy{font-size:18px;margin-top:12px;max-width:46ch}
+#hoIn{display:flex;flex-wrap:wrap;gap:12px 34px;margin:0;padding-bottom:26px}
+#hoIn dt{font-size:14px}#hoIn dd{margin:0;font-size:20px;font-weight:600;line-height:1.3}#hoIn small{display:block;font-size:14px;font-weight:400}
+#hoMsg{white-space:pre-line;background:#e2f3ec;border-radius:4px 18px 18px 18px;padding:16px 18px;margin:12px 0 16px;max-width:60ch;overflow-wrap:anywhere}
+#faham{width:100%;min-height:76px;border:0;border-radius:16px;background:var(--leaf);color:#fff;padding:10px}
+#faham b{display:block;font-size:26px;font-weight:700;line-height:1.15}
+#fahamDone{background:var(--leaf2);border-radius:16px;padding:14px 18px}#fahamDone .act{margin:10px 0 0}
+#hoCol .rows{margin-top:28px}
+@media(max-width:820px){#hostel .wrap{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:16px}#hoPic{display:none}#hoIn{gap:10px 26px;padding-bottom:20px}}
 /* rules */
 #rules .wrap{padding-block:34px 50px}#rules h1{font-size:clamp(32px,5vw,46px);line-height:1.06;max-width:18ch}
 #rules h2{margin:36px 0 10px;font-size:26px}
@@ -99,7 +122,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:11px 12p
 #rules p,#rules li{max-width:72ch}#rules p+p{margin-top:8px}
 footer{background:var(--ink);color:#fff;font-size:14px;padding-block:20px}footer a{color:#fff}
 @media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}#scene{height:450px}.read{padding:10px 14px;gap:0 12px}#num{font-size:44px}.act .btn{flex:1 1 100%}}
-@media(max-width:480px){nav{width:100%}nav a{flex:1;text-align:center}
+@media(max-width:480px){nav{width:100%}nav a{flex:1 1 auto;text-align:center;padding-inline:8px}
  .rows div{grid-template-columns:minmax(0,1fr)}thead{display:none}tr{display:grid;padding-block:12px;border-bottom:1.5px solid var(--line)}td,tbody th{border:0;padding:2px 0}td::before{content:attr(data-l) ": ";font-weight:600}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -107,11 +130,12 @@ footer{background:var(--ink);color:#fff;font-size:14px;padding-block:20px}footer
 <body>
 <header><div class="wrap">
  <div class="logo"><svg width="46" height="26" viewBox="0 0 46 26" aria-hidden="true"><rect width="46" height="26" rx="13" fill="#08795a"/><circle cx="33" cy="13" r="10" fill="#fff"/><path d="M28 17c0-7 4-9 10-9 0 7-4 10-10 9zm0 0 5-5" fill="#7fd1a8" stroke="#08795a" stroke-width="1.2"/></svg>HazeSwitch</div>
- <nav aria-label="Sections"><a href="#live">Live</a><a href="#demo">Demo</a><a href="#rules">Rules</a></nav>
+ <nav aria-label="Sections"><a href="#live">Live</a><a href="#demo">Demo</a><a href="#hostel">Hostel</a><a href="#rules">Rules</a></nav>
 </div></header>
 
 <main>
 <div id="app">
+ <div id="hoSrc" hidden><div class="wrap"><a href="#hostel">Live reading</a><a href="#hostel-demo">Demo</a></div></div>
  <div id="demobar" hidden><div class="wrap">
   <p><b>Demo.</b> These are sample readings, not the real air today.</p>
   <div class="scen" id="scen" role="group" aria-label="Demo stories"></div>
@@ -123,7 +147,7 @@ footer{background:var(--ink);color:#fff;font-size:14px;padding-block:20px}footer
   <label id="lState">State<select id="state"></select></label>
   <label id="lStation"><span id="lsName">Nearest station</span><select id="station"></select></label>
   <label>School<input id="school" placeholder="School name" maxlength="60" autocomplete="organization"></label>
-  <label>Class<input id="klass" placeholder="e.g. 4 Amanah" maxlength="30"></label>
+  <label id="lKlass">Class<input id="klass" placeholder="e.g. 4 Amanah" maxlength="30"></label>
  </div></div>
  <div id="stale" hidden><div class="wrap">
   <h3 id="staleT"></h3><p id="staleP"></p>
@@ -138,8 +162,26 @@ footer{background:var(--ink);color:#fff;font-size:14px;padding-block:20px}footer
     <button data-v="field"><b>Field</b><span></span></button><button data-v="hall"><b>Hall</b><span></span></button><button data-v="class"><b>Classroom</b><span></span></button></div>
   </div>
  </div>
+ <div id="hostel" hidden><div class="wrap">
+  <div class="loc" role="group" aria-label="Where the student is"><div class="knob" id="locKnob"></div><button data-loc="home">At Home</button><button data-loc="hostel">In Hostel</button></div>
+  <div id="hoBig" aria-live="polite"><h1 id="hoMode"></h1><p id="hoWhy"></p></div>
+  <dl id="hoIn"></dl>
+  <div id="hoPic" aria-hidden="true"></div>
+ </div></div>
  <div class="wrap main">
-  <div>
+  <div id="hoCol" hidden>
+   <h2>Message for parents</h2>
+   <p class="empty" id="hoNone">The message appears once there is a current reading.</p>
+   <div id="hoMsgB"><div id="hoMsg"></div>
+    <button id="faham" aria-describedby="fahamNote"><b>Saya Faham</b><span>I understand</span></button>
+    <div id="fahamDone" role="status"></div>
+    <p class="note" id="fahamNote">For parents to press after reading. It is saved on this phone only, so the school does not see it unless you send the reply.</p>
+    <div class="act"><a class="btn line" id="hoWa" target="_blank" rel="noopener">Send message to parents</a><button class="btn line" id="hoCopy">Copy message</button></div>
+   </div>
+   <dl class="rows" id="hoRows"></dl>
+   <p class="note" id="hoNote"></p>
+  </div>
+  <div id="peCol">
    <div id="warn" role="status" hidden><h2 id="warnT"></h2><p id="warnP"></p><p><span class="tag own">HazeSwitch early warning, not an official rule</span></p><div class="act" style="margin-bottom:0"><button class="btn" id="warnB">Write to school leaders</button></div></div>
    <h1 id="head"></h1><p id="why"></p>
    <div class="act" id="act"></div>
@@ -177,6 +219,12 @@ footer{background:var(--ink);color:#fff;font-size:14px;padding-block:20px}footer
  <p class="note">The Ministry of Education considers closing schools when the next day's 24-hour PSI forecast is hazardous (301 and above). It announces this the evening before. Sources: <a href="https://www.moe.gov.sg/news/speeches/20261016-remarks-by-minister-for-education-mr-desmond-lee-at-the-haze-press-conference">MOE, 16 Oct 2026</a>, <a href="https://www.moe.gov.sg/news/parliamentary-replies/20261103-strengthening-haze-measures">MOE, 3 Nov 2026</a>.</p>
  <h2>The three-day warning is our own</h2>
  <p>HazeSwitch warns you when the highest reading of the day has been above 180 for three days in a row, today included. It uses API in Malaysia and 24-hour PSI in Singapore.</p><p>Neither country closes schools on this basis today. The warning asks school leaders to talk about it early. It never says that school must close.</p>
+ <h2>Hostel students and the five modes</h2>
+ <p>The Hostel screen turns the reading, its change over three hours and where the student is into one mode. <b>The modes are HazeSwitch's own</b>, not an official system. The outdoor and closure levels behind them are the ones above.</p>
+ <ul><li>Normal: below the level where outdoor limits start (101 in Malaysia, 56 in Singapore).</li><li>Watch: close to that level, or rising fast enough to reach it in about three hours.</li><li>Indoor: at that level or above.</li><li>Get ready: close to Malaysia's closure level or rising fast enough to reach it, or the three-day warning is on, or Singapore's forecast is hazardous.</li><li>Stay home or Stay in hostel: Malaysia's closure range, 200 and above.</li></ul>
+ <p>"Close" means within 10. The three-hour estimate only carries the last change forward. It is not a forecast.</p>
+ <p>In Malaysia, the Education Minister advised on 12 October 2026 that hostel students stay in their hostels during haze closures, as long as conditions are safe and they are cared for (<a href="https://www.malaymail.com/news/malaysia/2026/10/12/education-minister-says-boarding-students-should-stay-in-hostels-during-haze-closures-if-conditions-remain-safe/238769">Malay Mail</a>). Each hostel may have its own arrangement for going home, so follow the hostel's notice. HazeSwitch found no haze rule for hostels in Singapore.</p>
+ <p>The advice to wear an N95 mask outdoors in Malaysia comes from the Health Ministry (<a href="https://thestar.com.my/news/nation/2026/10/16/haze-schools-must-close-public-gatherings-cancelled-if-api-exceeds-200-says-health-ministry">The Star, 16 Oct 2026</a>).</p>
  <h2>Where the readings come from</h2>
  <p>Malaysia: <a href="https://eqms.doe.gov.my/APIMS/main">Department of Environment (MyEQMS)</a>. Singapore: National Environment Agency through <a href="https://data.gov.sg">data.gov.sg</a>. HazeSwitch saves a copy of these readings, usually once an hour, and shows the hour of each one. An update can be late or missed. When one is more than three hours old, HazeSwitch stops giving advice until you type in the current reading.</p>
  <p>HazeSwitch is a student project, not an official service.</p>
@@ -186,6 +234,7 @@ footer{background:var(--ink);color:#fff;font-size:14px;padding-block:20px}footer
 
 <script src="rules.js"></script>
 <script src="scene.js"></script>
+<script src="hostel.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
